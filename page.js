@@ -141,6 +141,24 @@ $('#site').innerHTML = `
 <p>Демо-версия. Программы, цены, фотографии и описание визита приведены для примера. Заявки не отправляются.</p></div></footer>
 <div class="stick" inert>${bookButton}</div>`
 
+// Mobile browser bars can resize the viewport many times during a single swipe.
+// Keep the document geometry stable until the width changes (e.g. rotation).
+let layoutWidth
+function sizePage(){
+  if(layoutWidth===innerWidth)return
+  layoutWidth=innerWidth
+  const phone=layoutWidth<=760
+  const height=innerHeight
+  $('#site').style.setProperty('--page-height',phone ? height+'px' : '')
+  $('.hero').classList.toggle('compact',phone && height<=650)
+  $('#programs').classList.toggle('compact',layoutWidth<=480 && height<=690)
+  $('.about').classList.toggle('tall',layoutWidth<=480 && height>=755)
+  $('.ritual').classList.toggle('compact',layoutWidth<=480 && height<=765)
+  $('.ritual').classList.toggle('short',layoutWidth<=480 && height<=640)
+}
+sizePage()
+window.addEventListener('resize',sizePage)
+
 let guestCount=1, active=0, slide=0, stage=0, light=0
 function showProgram(i) {
   active=i
@@ -218,6 +236,7 @@ function showLayer(kind,html) {
   if(dialog.className!==kind) dialog.className=kind
   dialog.innerHTML=html
   if(!dialog.open) dialog.showModal()
+  if(typeof fitKeyboard==='function')fitKeyboard()
   dialog.scrollTop=0
   const target=$('#modalTitle',dialog)
   if(target) {target.tabIndex=-1;target.focus({preventScroll:true})}

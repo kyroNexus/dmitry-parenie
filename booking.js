@@ -109,7 +109,6 @@ function booking(index){
       </div>
     </div>`)
   if(step===2)renderCalendar()
-  fitKeyboard()
 }
 function option(id,title,info,selected,kind){
   return `<button class="option" data-${kind}="${id}" aria-pressed="${selected}"><span>${title}${info?'<small>'+info+'</small>':''}</span><i>${icon('check')}</i></button>`
@@ -445,12 +444,12 @@ document.addEventListener('click',e=>{
 window.syncBookingCtas()
 // On mobile the visual viewport shrinks when the on-screen keyboard opens.
 function fitKeyboard(){
-  if(!window.visualViewport)return
+  if(!dialog.open || !window.visualViewport)return
   const vv=window.visualViewport
   dialog.classList.toggle('short',vv.height<420 && dialog.matches('.booking,.telegram'))
   dialog.style.setProperty('--visible',vv.height+'px')
   dialog.style.setProperty('--offset',vv.offsetTop+'px')
-  if(dialog.open && document.activeElement?.matches('input,textarea')){
+  if(document.activeElement?.matches('input,textarea')){
     const input=document.activeElement
     const focusBlock=input.hasAttribute('aria-invalid')?input.closest('label')||input:input
     requestAnimationFrame(()=>focusBlock.scrollIntoView({block:'nearest'}))
@@ -458,5 +457,4 @@ function fitKeyboard(){
 }
 window.visualViewport?.addEventListener('resize',fitKeyboard)
 window.visualViewport?.addEventListener('scroll',fitKeyboard)
-fitKeyboard()
 

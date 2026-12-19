@@ -60,16 +60,19 @@
  .arriving[data-entrance="image"]{animation-name:settleIn;animation-duration:calc(var(--pace) + 185ms)}
  .arriving[data-entrance="row"]{animation-name:quietIn;animation-duration:calc(var(--pace) - 110ms)}
  .eyebrow.arriving:before{transform-origin:left;animation:lineIn .62s var(--float) backwards}
+ .hero:focus-within .lead>*:focus-visible,
+ .arriving:focus-within,[data-waiting]:focus-within{opacity:1;animation:none}
+}
+@media(min-width:761px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
  .pair .photo img,#programPicture img,.stagePic img,.mosaic img,.closing>img{
    scale:1.074;translate:0 var(--travel,0%)
  }
  .ritual.opening,.closing.opening{clip-path:inset(0 var(--inset,0px) round var(--corner,0px))}
  .cover{opacity:var(--lightness,1)}
- .hero:focus-within .lead>*:focus-visible,
- .arriving:focus-within,[data-waiting]:focus-within{opacity:1;animation:none}
 }
-@media(max-width:760px) and (prefers-reduced-motion:no-preference){
- .pair .photo img,#programPicture img,.stagePic img,.mosaic img,.closing>img{scale:1.048}
+/* On touch screens a swipe should move everything at the same speed. */
+@media(max-width:760px),(pointer:coarse){
+ .arriving[data-entrance]{animation-name:appear;animation-duration:360ms}
 }
 @media(prefers-reduced-motion:reduce){
  .playControl{display:none}
@@ -82,20 +85,11 @@
 }
 
 /* Leave the text link above the floating action when arriving via the menu. */
-@media(max-width:480px) and (min-height:755px){
- .about.pad{padding-top:46px}
- .about .pair{height:clamp(225px,73vw,338px);min-height:0;margin-bottom:38px}
- .about .masterArt .pair{margin-bottom:0}
-}
+.about.tall{padding-top:46px}
+.about.tall .pair{height:clamp(225px,73vw,338px);min-height:0}
 @media(max-width:760px){
- .stick{background:linear-gradient(transparent,#f9f6ec69 32%,#f9f6ece8 92%)}
- .stick:before{
-   content:'';position:absolute;inset:-10px 0 0;z-index:-1;
-   -webkit-mask-image:linear-gradient(transparent,#000 58%);mask-image:linear-gradient(transparent,#000 58%);
-   -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)
- }
+ .stick{background:linear-gradient(transparent,#f9f6ec99 32%,#f9f6ecf5 92%)}
 }
-@media(prefers-reduced-transparency:reduce){.stick:before{display:none}}
 
 @media(prefers-reduced-motion:no-preference){
  #stageButtons.arriving,.ritual .switcher.arriving{animation-name:appear}

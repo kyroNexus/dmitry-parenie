@@ -44,7 +44,9 @@ function stageEntrances() {
     target.classList.remove('arriving')
   }
   document.addEventListener('focusin',expose)
-  document.addEventListener('pointerdown',expose,{passive:true})
+  document.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='mouse')expose(e)
+  },{passive:true})
   document.addEventListener('animationend',e=>{
     if(e.target.classList.contains('arriving') && ['liftIn','settleIn','quietIn','appear'].includes(e.animationName)){
       e.target.classList.remove('arriving')
@@ -64,15 +66,15 @@ function stageEntrances() {
 // of their clipping buttons, so a moving photo can't shift a click target.
 const traveling = $$('.pair .photo,#programPicture,.stagePic,.mosaic .photo,.ritual,.closing')
 const onScreen = new Set()
-const narrowScene = matchMedia('(max-width:760px)')
+const travelMedia = matchMedia('(min-width:761px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)')
 const clampUnit = n => Math.max(0,Math.min(1,n))
 function updateScenes(){
-  if(reduce.matches)return
-  const h=innerHeight, small=narrowScene.matches
+  if(!travelMedia.matches)return
+  const h=innerHeight
   const positions=Array.from(onScreen,el=>[el,el.getBoundingClientRect()])
   const away=clampUnit(scrollY/h)
   if(away<1 || !cover.style.transform){
-    cover.style.transform='translate3d(0,'+(away*h*(small ? .075 : .125)).toFixed(1)+'px,0)'
+    cover.style.transform='translate3d(0,'+(away*h*.125).toFixed(1)+'px,0)'
     cover.style.setProperty('--lightness',(1-away*.36).toFixed(3))
   }
   for(const [el,rect] of positions){
@@ -82,12 +84,12 @@ function updateScenes(){
       const windowProgress=clampUnit((rect.top/h-.38)/.62)
       const inset=windowProgress*windowProgress*(3-2*windowProgress)
       el.classList.toggle('opening',inset>0)
-      el.style.setProperty('--inset',(inset*(small?3.7:4.7)).toFixed(2)+'vw')
-      el.style.setProperty('--corner',(inset*(small?25:44)).toFixed(1)+'px')
+      el.style.setProperty('--inset',(inset*4.7).toFixed(2)+'vw')
+      el.style.setProperty('--corner',(inset*44).toFixed(1)+'px')
       if(el.matches('.ritual'))continue
     }
     const progress=clampUnit((h-rect.top)/(h+rect.height))
-    el.style.setProperty('--travel',((progress*2-1)*(small?2:3.1)).toFixed(2)+'%')
+    el.style.setProperty('--travel',((progress*2-1)*3.1).toFixed(2)+'%')
   }
 }
 function attachTravel(){
@@ -99,16 +101,23 @@ function attachTravel(){
     }
     schedule()
   },{rootMargin:'90px 0px'})
-  traveling.forEach(el=>observer.observe(el))
-  reduce.addEventListener('change',()=>{
-    if(!reduce.matches)return
+  function syncTravel(){
+    if(travelMedia.matches){
+      traveling.forEach(el=>observer.observe(el))
+      schedule()
+      return
+    }
+    observer.disconnect()
+    onScreen.clear()
     cover.style.removeProperty('transform')
     cover.style.removeProperty('--lightness')
     for(const el of traveling){
       el.classList.remove('opening')
       for(const key of ['--travel','--inset','--corner'])el.style.removeProperty(key)
     }
-  })
+  }
+  travelMedia.addEventListener('change',syncTravel)
+  syncTravel()
 }
 
 // Each slideshow keeps its own remaining time while a modal is open, the tab
