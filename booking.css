@@ -1,0 +1,402 @@
+/* Guest and owner dialogs share the field and focus treatment. */
+#layer:is(.booking,.telegram,.success,.quiz){
+  --line:var(--field-edge,#807969);
+  --round-field:var(--field-radius,8px);
+  --button-h:var(--control-h,52px);
+  --error:#922e16;
+  --positive:#2c5e40;
+  --pending:#7b551f;
+  box-shadow:var(--panel-shadow,0 8px 24px #1c261f1a);
+  font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;
+  scroll-padding-block:12px;
+}
+#layer:is(.booking,.telegram,.quiz,.success) :is(input,textarea,select,button):focus-visible{
+  outline:2px solid #815719;
+  outline-offset:3px;
+}
+#layer:is(.booking,.quiz,.success) .btn{
+  min-height:var(--button-h);
+  width:100%;
+  justify-content:space-between;
+  border-radius:12px;
+  font-weight:690;
+  font-size:16px;
+  gap:14px;
+}
+#layer .btn .face{padding-block:8px;box-shadow:none}
+#layer .note{font-size:14px;line-height:1.45;font-weight:520}
+#layer .tool{width:44px;height:44px}
+#layer .tool svg{width:22px;height:22px}
+.navigation .btn,.simple>.btn{width:100%;justify-content:space-between}
+#layer .link{font-size:15px}
+@media(min-width:761px){
+  #layer:is(.booking,.telegram,.quiz,.success){border-radius:16px}
+}
+
+/* Booking shell. The middle pane scrolls independently of the summary and action. */
+.booking{
+  width:min(900px,94vw);
+  height:min(798px,94vh);
+  height:min(798px,94dvh);
+  max-height:none;
+  overflow:hidden;
+}
+.booking[open]{display:grid;grid-template-columns:37% minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.summary{
+  position:relative;
+  isolation:isolate;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  align-items:flex-start;
+  min-height:0;
+  padding:clamp(20px,2.4vw,32px) clamp(17px,2.3vw,26px);
+  background:var(--bark);
+  color:var(--light);
+  overflow:auto;
+}
+.summary img,.summary:after{position:absolute;inset:0;z-index:-1}
+.summary:after{content:'';background:linear-gradient(transparent 35%,#150e08bf 77%,#100e08f2)}
+.summary>div{min-width:0}
+.summary strong{display:block;font:550 clamp(30px,3.8vw,40px)/1.12 var(--serif);letter-spacing:-.03em}
+.summary div>span{display:block;color:#ffefcd;margin-top:8px;font-size:15px;font-weight:570;line-height:1.45}
+.summaryEdit{
+  color:inherit;
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  font-size:14px;
+  font-weight:650;
+  text-decoration:underline;
+  text-underline-offset:4px;
+  text-decoration-thickness:1px;
+}
+#layer.booking .summaryEdit:focus-visible{outline-color:var(--gold)}
+.updated{animation:rise .28s var(--ease)}
+.workflow{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;min-width:0;--in:clamp(24px,3.8vw,48px)}
+.workflow>.top{min-height:64px;position:relative;gap:12px;padding:3px calc(var(--in) - 12px)}
+#layer .top .note{margin-right:auto;line-height:1.3;font-weight:620}
+.workflow .top .note:first-child{margin-left:12px}
+.progress{position:absolute;inset:auto 0 0;background:var(--rule);height:3px}
+.progress i{display:block;height:100%;background:var(--olive)}
+.pane,.chat{
+  min-height:0;
+  min-width:0;
+  overflow:auto;
+  overscroll-behavior:contain;
+  scroll-padding-block:12px;
+  scrollbar-width:thin;
+}
+.pane{padding:24px var(--in) 18px;animation:rise .27s var(--ease)}
+.pane h2{font-size:clamp(36px,3.25vw,48px);font-weight:550;line-height:1.06;margin-bottom:16px}
+.pane>.note{margin-bottom:18px;max-width:52ch}
+.pane>.note:last-child{margin:18px 0 0}
+.actions{padding:14px var(--in) 16px;border-top:1px solid var(--rule);text-align:center}
+.actions .note{margin-top:8px}
+.actions .warning:not(:empty){text-align:center}
+.booking .tip{color:var(--gold)}
+.booking:has(.step5) .tip{
+  width:29px;height:29px;color:var(--bark);background:#f2d594;border-radius:50%
+}
+.booking:has(.step5) .tip svg{width:18px;height:18px;stroke-width:2}
+
+/* Program selector, guests, preferred time and quiz. */
+#layer .option{
+  width:100%;min-height:56px;display:flex;align-items:center;
+  justify-content:space-between;gap:10px;padding:13px 15px;
+  border:1px solid var(--line);margin-bottom:10px;
+  font-size:16px;line-height:1.35;font-weight:650;border-radius:var(--round-field)
+}
+.option>span{min-width:0}
+.option small{display:block;margin-top:4px;color:var(--sub);font-size:14px;font-weight:520;line-height:1.45;text-wrap:pretty}
+.option i{display:grid;place-items:center;flex:none;border-radius:50%;border:1px solid var(--line);width:24px;height:24px}
+.option i svg{width:16px;opacity:0}
+#layer .option[aria-pressed=true]{border-color:var(--olive);background:#e8ecdf;box-shadow:inset 0 0 0 .5px var(--olive)}
+.option[aria-pressed=true] i{background:var(--olive);color:white;border-color:var(--olive)}
+.option[aria-pressed=true] i svg{opacity:1}
+.programInfo{
+  margin:0 6px 16px;
+  padding-left:12px;
+  border-left:2px solid #977749;
+  color:var(--ink);
+  font-size:16px;
+  font-weight:480;
+  line-height:1.5;
+}
+.quiz{width:min(490px,94vw)}
+.quiz .top,.success .top{margin:-8px -10px 0}
+.quiz .top .note:first-child,.success .top .note:first-child{margin-left:10px}
+#layer.quiz h2{margin:16px 0 24px;line-height:1.08}
+.quiz .option:last-child{margin-bottom:0}
+.suggestion img{height:clamp(96px,19dvh,168px)}
+.suggestion .link{margin:12px auto 0;display:flex;width:fit-content}
+.suggestion .note{font-weight:620}
+#layer .suggestion p{margin-block:16px}
+
+/* Date selection. Keep the grid stable when the limit is reached. */
+.step2>.note{margin-bottom:10px}
+.calendarCount{min-height:21px;color:var(--olive);font-size:14px;line-height:1.45;font-weight:670;margin-bottom:6px}
+.month{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}
+.month strong{font-size:17px;font-weight:680}
+.month strong:first-letter{text-transform:uppercase}
+.month button:disabled{opacity:.42}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;gap:2px 0}
+.grid span{font-size:14px;color:var(--sub);margin-bottom:4px}
+.grid button{width:100%;max-width:44px;height:44px;margin:auto;border-radius:50%;text-align:center;font-size:16px;font-weight:620}
+.grid button[aria-current]{box-shadow:inset 0 0 0 1px #86683c}
+.grid button:disabled{opacity:1;color:#746e62;text-decoration:line-through;text-decoration-thickness:1px}
+.grid [aria-pressed=true]{background:var(--olive);color:white;box-shadow:inset 0 0 0 2px var(--olive),inset 0 0 0 3px #ffffff90}
+#layer.booking .grid button:focus-visible{outline-offset:-2px;box-shadow:inset 0 0 0 4px var(--paper)}
+.pastNote{display:block;color:var(--sub);font-size:14px;line-height:1.45;margin-top:6px}
+.days{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.days:empty{margin:0}
+.days button{
+  display:inline-flex;align-items:center;gap:6px;
+  min-height:44px;font-size:14px;font-weight:600;
+  padding:0 10px;background:var(--tint);
+  border-radius:var(--round-field);
+}
+.days svg{width:16px}
+.warning,.fieldHint{color:var(--error);font-size:14px;line-height:1.4;text-align:left;font-weight:630}
+.warning:not(:empty){margin:0 0 10px}
+.fieldHint{display:block}
+.fieldHint:not(:empty){margin-top:var(--gap-error,10px)}
+
+/* Input and validation */
+.sample{margin-bottom:14px}
+label{display:block;font-size:14px;font-weight:670;margin-bottom:16px;line-height:1.45;scroll-margin-block:6px}
+.pane label:last-child{margin:0}
+label .note{margin-left:4px}
+input,textarea,select{
+  display:block;width:100%;max-width:100%;min-width:0;
+  min-height:var(--button-h);
+  color:var(--ink);border:1px solid var(--line);
+  background:#fffdf6;padding:10px 12px;
+  font-size:16px;font-weight:500;line-height:1.5;
+  border-radius:var(--round-field);margin-top:6px;caret-color:var(--olive);
+}
+textarea{resize:vertical;min-height:80px}
+::placeholder{color:#696456;opacity:1}
+.contactExample{display:block;color:var(--sub);font-size:14px;line-height:1.45;font-weight:500;margin-top:8px;text-wrap:balance}
+label:has([aria-invalid=true]) .contactExample{margin-top:var(--gap-error,10px)}
+label:has([aria-invalid=true]){color:var(--error)}
+[aria-invalid=true]{border-color:var(--error)}
+
+/* Editable definition list */
+.review{
+  position:relative;
+  border-bottom:1px solid var(--rule);
+  line-height:1.42;
+  padding:10px 52px 10px 0;
+  min-height:62px;
+}
+.review dt,.review .comment small{display:block;color:var(--sub);font-size:14px;font-weight:530}
+.review dd{font-weight:640;overflow-wrap:anywhere}
+.review .value,.review .comment{display:block;white-space:pre-wrap}
+.review .comment{color:#44483d;font-weight:480;margin-top:8px}
+#layer .review .tool{position:absolute;right:0;top:8px;color:var(--olive)}
+#layer .review svg{width:20px;height:20px}
+.total{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;font-size:15px}
+.total strong{font-size:19px;white-space:nowrap}
+.success{text-align:center}
+#layer.success h2{font-size:clamp(32px,8.5vw,43px);line-height:1.06}
+#layer.success p{margin:14px auto 24px;max-width:34ch;font-size:16px;line-height:1.5;text-wrap:balance}
+#layer.success .link{margin-top:12px}
+#layer.success .caption{text-wrap:balance}
+.seal{display:grid;place-items:center;width:58px;height:58px;margin:10px auto 18px;border-radius:50%;background:#e8ecdf;color:var(--positive)}
+.seal svg{width:30px;height:30px;stroke-dasharray:30;animation:draw .6s var(--ease)}
+@keyframes draw{from{stroke-dashoffset:30}to{stroke-dashoffset:0}}
+
+/* Local illustration of the owner's Telegram conversation. */
+.telegram{
+  width:min(438px,96vw);height:min(800px,94dvh);max-height:none;overflow:hidden;
+  background:#d9e8d1;color:#182227;font:16px/1.35 system-ui,sans-serif;
+}
+.telegram[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr)}
+.chatTop,.chatEnd{background:#fff;display:flex;align-items:center;gap:8px;padding:9px 10px}
+.chatTop h2{font:650 16px/1.25 system-ui,sans-serif;letter-spacing:0;text-wrap:pretty}
+.chatTop small{font-size:13px;color:#51636b}
+.chatTop .tool{color:#19668d}
+.chatTop .tool:last-child{margin-left:auto}
+.avatar{display:grid;place-items:center;flex-shrink:0;border-radius:50%;width:40px;height:40px;background:#595f45}
+.avatar .twig{width:29px;height:29px;color:#fff4cf}
+.chat{
+  padding:20px 8% 18px 13px;
+  background:radial-gradient(ellipse at 100% 20%,#c0debe,transparent 65%),linear-gradient(135deg,#d9e4c4,#afcfc7);
+}
+.bubble,.answer{background:white;border-radius:15px 15px 15px 4px;padding:13px 15px 9px;box-shadow:0 1px 2px #151c1914}
+.bubble>strong{display:block;color:#206c97;font-size:17px;margin-bottom:7px}
+.bubble p,.answer p{font-size:15px;white-space:pre-wrap;line-height:1.35;margin-top:5px}
+.bubble .visitSlot{margin:8px 0 12px;padding:8px 10px;border-left:3px solid currentColor;font-size:16px;font-weight:680;line-height:1.4}
+.visitSlot[data-state=confirmed],.status[data-state=confirmed]{background:#e8ecdf;color:var(--positive)}
+.visitSlot[data-state=proposed],.status:is([data-state=proposed],[data-state=pending]){background:#fff2d6;color:var(--pending)}
+.status[data-state=rejected]{background:#fff3ec;color:var(--error)}
+.bubble b,.answer b{font-weight:610}
+.bubble time{display:block;text-align:right;font-size:12px;color:#53656e}
+.replies{display:grid;gap:4px;margin-top:4px}
+.replies button,.apply,.response button{
+  min-height:44px;padding:8px;border-radius:8px;background:#49665b;
+  color:white;text-align:center;font:590 15px/1.3 system-ui,sans-serif
+}
+.status{margin:14px auto 8px;padding:6px 12px;border-radius:16px;background:#476456;color:white;font-size:14px;font-weight:570;text-align:center;width:fit-content}
+.compose .bubble,.answer{margin-top:10px}
+.compose label{margin:8px 0}
+.compose .apply{color:#fff;background:#196b96;width:100%;margin-top:10px;min-height:var(--button-h)}
+.compose .warning{margin-top:var(--gap-error,10px)}
+.answer{background:#edffde;border-radius:15px 15px 4px 15px;margin-left:12%}
+.answer b{font-size:14px;color:#385445}
+.response button{margin:8px 0 0;width:100%}
+.chatEnd{padding:4px 16px;justify-content:space-between;font-size:14px;color:#526068}
+.chatEnd button{min-height:44px;font-weight:600;color:#16668e}
+@media(hover:hover) and (pointer:fine){
+  #layer .option[aria-pressed=false]:hover,.grid button[aria-pressed=false]:enabled:hover,.days button:hover{background:#ede9db;border-color:var(--olive)}
+  .replies button:hover,.response button:hover{background:#374f47}
+  .apply:hover{background:#154f6c}
+  .summaryEdit:hover{text-decoration-thickness:2px}
+}
+
+/* Single-column booking. Use the viewport supplied by visualViewport on touch devices. */
+@media(max-width:760px){
+  #layer:is(.booking,.telegram,.success,.quiz){
+    width:100%;max-width:none;height:var(--visible,100dvh);max-height:none;
+    position:fixed;inset:var(--offset,0px) 0 auto;margin:0;
+    --side:clamp(20px,5.7vw,24px)
+  }
+  #layer:is(.simple.quiz,.simple.success){padding:calc(16px + env(safe-area-inset-top)) var(--side) max(20px,env(safe-area-inset-bottom))}
+  #layer.success[open]{display:flex;flex-direction:column}
+  .success .top{margin-bottom:auto}
+  #layer.success .link{margin:12px auto auto;flex:none}
+  #layer.success p{max-width:31ch}
+  #layer.quiz h2{font-size:clamp(32px,8.75vw,42px);margin:28px 0 24px}
+  .suggestion img{height:clamp(110px,min(53vw,26dvh),285px)}
+  .booking[open]{display:flex;flex-direction:column}
+  .workflow{--in:var(--side);display:contents}
+  .workflow>.top{
+    order:-2;padding:env(safe-area-inset-top) calc(var(--side) - 10px) 0;
+    min-height:calc(56px + env(safe-area-inset-top));gap:8px
+  }
+  .summary{
+    order:-1;
+    flex-direction:row;
+    justify-content:flex-start;
+    align-items:center;
+    flex-shrink:0;
+    padding:10px var(--side);gap:12px;
+    color:var(--ink);background:var(--tint);
+    overflow:visible
+  }
+  .summary img{position:static;width:48px;height:50px;flex-shrink:0;border-radius:4px;z-index:0}
+  .summary:after{display:none}
+  .summary strong{font:670 16px/1.3 var(--sans);letter-spacing:-.01em}
+  .summary div>span{font-size:14px;letter-spacing:-.01em;line-height:1.4;color:var(--ink);margin-top:4px}
+  .summaryEdit{flex:none;margin-left:auto;color:var(--olive)}
+  #layer.booking .summaryEdit:focus-visible{outline-color:#815719}
+  .pane{flex:1;padding:20px var(--side) 16px}
+  .pane h2{font-size:clamp(32px,9vw,40px);margin-bottom:14px}
+  .pane>.note{margin-bottom:14px}
+  .step2>.note{margin-bottom:6px}
+  .actions{padding:10px var(--side) max(12px,env(safe-area-inset-bottom))}
+  .actions .note{margin-top:6px}
+  #calendar{margin-inline:-6px}
+  .pastNote{padding-inline:6px}
+  .grid button{height:min(44px,(100vw - 28px)/7)}
+  #layer .option{padding:12px 14px}
+  #layer:is(.booking,.quiz,.success) .btn{font-size:15px;gap:10px}
+  .chatTop{padding:calc(8px + env(safe-area-inset-top)) 6px 8px;gap:6px}
+  .chatEnd{padding-bottom:max(4px,env(safe-area-inset-bottom))}
+}
+@media(max-width:380px){
+  .summary:has(.summaryEdit) img{display:none}
+  .summary{gap:8px}
+  .chatTop h2{font-size:15px}
+  .chatTop .avatar{width:34px;height:34px}
+  .chatTop .avatar .twig{width:25px;height:25px}
+  .chatEnd{padding-inline:12px;font-size:13px}
+  .chat{padding:12px 18px 12px 10px}
+  .bubble,.answer{padding:12px 12px 8px}
+  #layer .option{padding:11px 10px}
+  #layer .option small{font-size:14px;white-space:normal}
+  #layer .btn .face{padding-inline:14px}
+  .pane h2{font-size:clamp(30px,8.7vw,33px)}
+  .total{font-size:14px;gap:8px}
+  .total strong{font-size:18px}
+}
+@media(max-height:760px){
+  .pane{padding-block:14px}
+  .pane h2{margin-bottom:10px}
+  .sample{margin-bottom:8px}
+  .step4 label{margin-bottom:12px}
+  .step4 textarea{height:78px;min-height:72px}
+  .month{margin-block:0}
+  .days{margin-top:8px}
+  .grid{row-gap:0}
+  #layer.quiz h2{margin:12px 0 16px}
+  .programInfo{margin-bottom:12px}
+  .review{padding-block:7px;min-height:58px}
+  #layer .review .tool{top:6px}
+  #layer .option{margin-bottom:8px}
+}
+@media(max-height:680px) and (max-width:760px){
+  .workflow>.top{min-height:calc(46px + env(safe-area-inset-top))}
+  .summary{padding-block:6px}
+  .summary img{width:40px;height:42px}
+  .summary div>span{margin-top:1px}
+  .pane h2{font-size:30px}
+  .actions{padding-block:7px max(7px,env(safe-area-inset-bottom))}
+  .actions .note{margin-top:4px}
+  .chatTop{padding-block:env(safe-area-inset-top) 0}
+  .chatEnd{padding-block:0 env(safe-area-inset-bottom)}
+  .grid button{height:38px;max-width:38px}
+  #layer.quiz .option{min-height:52px;padding-block:10px}
+}
+/* Small phones and reduced viewports, including software keyboards. */
+@media(max-height:610px) and (max-width:760px){
+  .booking .summary{padding-block:2px}
+  .pane{padding-block:8px}
+  .pane h2{margin-bottom:6px;font-size:28px}
+  .pane>.note{margin-bottom:6px}
+  #layer.booking .step0 .option{padding:6px 8px;gap:6px;margin-bottom:6px}
+  #layer .step0 .option small{letter-spacing:-.02em}
+  .step0 .option i{width:20px;height:20px}
+  .programInfo{line-height:1.35;margin:0 0 8px;padding-left:9px}
+  .step4 .sample{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+  #layer .sample .note{line-height:1.3}
+  #layer .sample .link{font-size:14px;min-width:94px;line-height:1.23;text-decoration:underline;text-underline-offset:2px}
+  #layer .sample .link:after{display:none}
+  .step4 label{margin-bottom:7px;line-height:1.3}
+  .step4 :is(input,textarea){margin-top:4px;padding-block:8px;min-height:44px}
+  .step4 textarea{height:66px}
+  .step4 .contactExample{line-height:1.3}
+  .booking:has(.step4) .summary img{display:none}
+  .step2 .note{margin-bottom:3px}
+  .calendarCount{margin-bottom:0}
+  .month{margin-top:-3px}
+  .chat{padding-top:8px}
+  .chat>.bubble{padding-block:9px 5px}
+  .chat>.bubble p{margin-top:4px}
+}
+@media(max-width:760px){
+  .booking.short .summary img,.booking.short:has(.step4) .summaryEdit,.booking.short .actions .note{display:none}
+  .booking.short .summary{padding:5px 12px}
+  .booking.short:has(.step4) .summary>div{display:flex;justify-content:space-between;align-items:center;width:100%;gap:6px}
+  .booking.short:has(.step4) .summary strong{font:680 13px/1.3 var(--sans)}
+  .booking.short:has(.step4) .summary div>span{font-size:13px;margin:0}
+  .booking.short .workflow>.top{min-height:44px;padding-block:0}
+  .booking.short .pane{scroll-padding-block:4px;padding-block:10px}
+  .booking.short label{scroll-margin-block:0}
+  .booking.short .step4 :is(input,textarea){min-height:44px;padding-block:7px;margin-top:4px}
+  .booking.short .step4 textarea{height:66px}
+  .booking.short .step4 .contactExample,.booking.short .step4 .fieldHint{line-height:1.23}
+  .booking.short .step4 .fieldHint:not(:empty){margin-top:5px}
+  .booking.short .step4 :focus{scroll-margin-block:4px}
+  .booking.short .actions{padding:5px 12px}
+  #layer.booking.short .actions .btn{min-height:44px}
+  .telegram.short .chatTop,.telegram.short .chatEnd{padding-block:0}
+}
+@media(forced-colors:active){
+  .grid [aria-pressed=true],#layer .option[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-3px}
+  .option i,.status,.visitSlot{border:1px solid ButtonText}
+  .option[aria-pressed=true] i svg{stroke:ButtonText}
+}
+

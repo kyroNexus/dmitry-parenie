@@ -1,0 +1,102 @@
+/* A short entrance, then native scrolling. No opacity changes on a second visit. */
+:root{--lift:23px;--lift-photo:29px;--pace:660ms;--float:cubic-bezier(.15,.77,.24,1)}
+.playControl{
+ width:44px;height:44px;flex:none;display:inline-grid;place-items:center;
+ border-radius:50%;color:inherit;transition:background-color .2s ease-out,transform var(--rebound)
+}
+.playControl svg{width:42px;height:42px}
+.playControl:not(.paused) .playIcon,.playControl.paused .pauseIcon{display:none}
+.playControl:enabled:active{transform:scale(.92)}
+.galleryActions{display:flex;align-items:center;gap:20px;color:var(--olive)}
+.galleryActions .playControl{margin-right:-3px}
+.coverControls .playControl{margin-inline:-8px -3px}
+.mosaic .photo>img{position:absolute;inset:0}
+.mosaic .photo>span{z-index:1}
+.closing{overflow:hidden}
+@media(hover:hover) and (pointer:fine){
+ .playControl:hover{background:#ffffff1a}
+ .galleryActions .playControl:hover{background:#3847300e}
+}
+@media(max-width:920px){.coverControls .playControl{margin-left:-3px}}
+@media(max-width:760px){
+ :root{--lift:15px;--lift-photo:19px;--pace:525ms}
+ .galleryActions{margin-top:11px;justify-content:space-between}
+ .coverControls .playControl{margin-left:2px}
+ .coverControls .round:last-of-type{margin-right:0}
+ .proofs button{width:44px}
+}
+@media(max-width:479px){
+ .heroFoot .round{display:none}
+ .coverControls{gap:7px}
+}
+@media(max-width:345px){
+ .demoSuffix{display:none}
+ .proofs{gap:4px}
+ .coverControls{gap:4px}
+}
+@keyframes liftIn{
+ from{opacity:0;translate:0 var(--lift)}
+ to{opacity:1;translate:0 0}
+}
+@keyframes settleIn{
+ from{opacity:0;translate:0 var(--lift-photo);scale:.967}
+ to{opacity:1;translate:0 0;scale:1}
+}
+@keyframes quietIn{
+ from{opacity:0;translate:0 10px}
+ to{opacity:1;translate:0 0}
+}
+@keyframes imageBreath{from{transform:scale(1.055)}to{transform:scale(1)}}
+@keyframes lineIn{from{scale:0 1}to{scale:1 1}}
+@media(prefers-reduced-motion:no-preference){
+ .hero header,.heroFoot{animation:quietIn .66s var(--float) .1s backwards}
+ .lead h1{animation:liftIn .86s var(--float) backwards}
+ .lead p{animation:liftIn .72s var(--float) .095s backwards}
+ #choose{animation:quietIn .6s var(--float) .17s backwards}
+ .cover picture:not([data-decoding]) img{animation:imageBreath 8.5s cubic-bezier(.2,.48,.36,1) backwards}
+ .cover:not(.playing) picture img{animation-play-state:paused}
+ [data-waiting]{opacity:0}
+ .arriving{animation:liftIn var(--pace) var(--float) var(--delay,0ms) backwards}
+ .arriving[data-entrance="image"]{animation-name:settleIn;animation-duration:calc(var(--pace) + 185ms)}
+ .arriving[data-entrance="row"]{animation-name:quietIn;animation-duration:calc(var(--pace) - 110ms)}
+ .eyebrow.arriving:before{transform-origin:left;animation:lineIn .62s var(--float) backwards}
+ .pair .photo img,#programPicture img,.stagePic img,.mosaic img,.closing>img{
+   scale:1.074;translate:0 var(--travel,0%)
+ }
+ .ritual.opening,.closing.opening{clip-path:inset(0 var(--inset,0px) round var(--corner,0px))}
+ .cover{opacity:var(--lightness,1)}
+ .hero:focus-within .lead>*:focus-visible,
+ .arriving:focus-within,[data-waiting]:focus-within{opacity:1;animation:none}
+}
+@media(max-width:760px) and (prefers-reduced-motion:no-preference){
+ .pair .photo img,#programPicture img,.stagePic img,.mosaic img,.closing>img{scale:1.048}
+}
+@media(prefers-reduced-motion:reduce){
+ .playControl{display:none}
+ .mosaic .photo img{translate:none}
+}
+@media print{
+ [data-waiting]{opacity:1}
+ .playControl{display:none}
+ .ritual.opening,.closing.opening{clip-path:none}
+}
+
+/* Leave the text link above the floating action when arriving via the menu. */
+@media(max-width:480px) and (min-height:755px){
+ .about.pad{padding-top:46px}
+ .about .pair{height:clamp(225px,73vw,338px);min-height:0;margin-bottom:38px}
+ .about .masterArt .pair{margin-bottom:0}
+}
+@media(max-width:760px){
+ .stick{background:linear-gradient(transparent,#f9f6ec69 32%,#f9f6ece8 92%)}
+ .stick:before{
+   content:'';position:absolute;inset:-10px 0 0;z-index:-1;
+   -webkit-mask-image:linear-gradient(transparent,#000 58%);mask-image:linear-gradient(transparent,#000 58%);
+   -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)
+ }
+}
+@media(prefers-reduced-transparency:reduce){.stick:before{display:none}}
+
+@media(prefers-reduced-motion:no-preference){
+ #stageButtons.arriving,.ritual .switcher.arriving{animation-name:appear}
+}
